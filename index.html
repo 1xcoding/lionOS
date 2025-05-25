@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#000000">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>WebOS - Веб-операционная система</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Экран загрузки -->
+    <div id="boot-screen">
+        <div class="loading-bar">
+            <div class="loading-progress"></div>
+        </div>
+        <div class="loading-text">Загрузка системы... 0%</div>
+    </div>
+
+    <!-- Рабочий стол -->
+    <div id="desktop" class="hidden">
+        <!-- Панель задач -->
+        <div class="taskbar">
+            <div class="start-button">
+                <svg viewBox="0 0 24 24" width="24" height="24">
+                    <path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z" fill="white"/>
+                </svg>
+            </div>
+            <div class="taskbar-items"></div>
+            <div class="system-tray">
+                <div class="time">00:00:00</div>
+            </div>
+        </div>
+
+        <!-- Иконки рабочего стола -->
+        <div class="desktop-icons">
+            <div class="icon" data-app="browser">
+                <svg class="app-icon" viewBox="0 0 24 24">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z" fill="#4285f4"/>
+                </svg>
+                <span>Браузер</span>
+            </div>
+        </div>
+
+        <!-- Окна -->
+        <div id="windows-container"></div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html> 
