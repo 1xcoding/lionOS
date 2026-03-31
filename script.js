@@ -1,53 +1,386 @@
-// Анимация загрузки
+// Анимация загрузки и инициализация системы
 document.addEventListener('DOMContentLoaded', () => {
-    // Очищаем localStorage при первой загрузке
-    if (!localStorage.getItem('initialized')) {
-        localStorage.clear();
-        localStorage.setItem('initialized', 'true');
-        // Устанавливаем фоновое изображение по умолчанию
-        const defaultWallpaper = 'https://images.unsplash.com/photo-1501854140801-50d01698950b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2075&q=80';
-        localStorage.setItem('wallpaper', defaultWallpaper);
-    }
-
+    // Проверка первого запуска
+    const isFirstRun = !localStorage.getItem('userProfile');
+    
     const bootScreen = document.getElementById('boot-screen');
+    const userSetupScreen = document.getElementById('user-setup-screen');
+    const installationScreen = document.getElementById('installation-screen');
     const desktop = document.getElementById('desktop');
     const loadingProgress = document.querySelector('.loading-progress');
     const loadingText = document.querySelector('.loading-text');
+    const loadingStatus = document.querySelector('.loading-status');
+    
     let progress = 0;
+    const statusMessages = [
+        'Инициализация компонентов...',
+        'Загрузка ядра системы...',
+        'Проверка оборудования...',
+        'Настройка драйверов...',
+        'Подготовка интерфейса...'
+    ];
+    
+    let statusIndex = 0;
 
-    // Добавляем оверлей для затемнения фона
-    const overlay = document.createElement('div');
-    overlay.className = 'desktop-overlay';
-    desktop.appendChild(overlay);
-
-    // Загрузка сохраненного фона
-    const savedWallpaper = localStorage.getItem('wallpaper');
-    if (savedWallpaper) {
-        desktop.style.backgroundImage = `url(${savedWallpaper})`;
-        desktop.style.backgroundSize = 'cover';
-        desktop.style.backgroundPosition = 'center';
-        desktop.style.backgroundRepeat = 'no-repeat';
-    }
+    // Обновление статуса загрузки
+    const statusInterval = setInterval(() => {
+        if (statusIndex < statusMessages.length) {
+            loadingStatus.textContent = statusMessages[statusIndex];
+            statusIndex++;
+        }
+    }, 800);
 
     const bootInterval = setInterval(() => {
-        progress += Math.random() * 10;
+        progress += Math.random() * 8;
         if (progress >= 100) {
             progress = 100;
             clearInterval(bootInterval);
+            clearInterval(statusInterval);
+            
             setTimeout(() => {
                 bootScreen.style.opacity = '0';
                 setTimeout(() => {
                     bootScreen.style.display = 'none';
-                    desktop.classList.remove('hidden');
-                }, 500);
+                    
+                    if (isFirstRun) {
+                        // Показываем экран создания пользователя
+                        userSetupScreen.classList.remove('hidden');
+                    } else {
+                        // Загружаем профиль и показываем установку
+                        loadUserProfile();
+                        startInstallation();
+                    }
+                }, 800);
             }, 500);
         }
         loadingProgress.style.width = `${progress}%`;
         loadingText.textContent = `Загрузка системы... ${Math.floor(progress)}%`;
-    }, 200);
+    }, 150);
+
+    // Обработка формы создания пользователя
+    const userSetupForm = document.getElementById('user-setup-form');
+    const avatarOptions = document.querySelectorAll('.avatar-option');
+    const themeOptions = document.querySelectorAll('.theme-option');
+    
+    let selectedAvatar = '👨';
+    let selectedTheme = 'blue';
+
+    // Выбор аватара
+    avatarOptions.forEach(option => {
+        option.addEventListener('click', () => {
+            avatarOptions.forEach(o => o.classList.remove('selected'));
+            option.classList.add('selected');
+            selectedAvatar = option.textContent;
+        });
+    });
+
+    // Выбор темы
+    themeOptions.forEach(option => {
+        option.addEventListener('click', () => {
+            themeOptions.forEach(o => o.classList.remove('selected'));
+            option.classList.add('selected');
+            selectedTheme = option.dataset.theme;
+        });
+    });
+
+    // Отправка формы
+    userSetupForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const username = document.getElementById('username').value.trim();
+        
+        if (username.length < 2) {
+            alert('Имя пользователя должно быть не менее 2 символов');
+            return;
+        }
+
+        // Сохраняем профиль пользователя
+        const userProfile = {
+            name: username,
+            avatar: selectedAvatar,
+            theme: selectedTheme,
+            createdAt: new Date().toISOString()
+        };
+        
+        localStorage.setItem('userProfile', JSON.stringify(userProfile));
+        
+        // Скрываем экран создания пользователя и показываем установку
+        userSetupScreen.classList.add('hidden');
+        startInstallation();
+    });
+
+    // Функция загрузки профиля
+    function loadUserProfile() {
+        const profile = JSON.parse(localStorage.getItem('userProfile'));
+        if (profile) {
+            updateUserInterface(profile);
+        }
+    }
+
+    // Функция обновления интерфейса с данными пользователя
+    function updateUserInterface(profile) {
+        document.querySelectorAll('.user-avatar, .start-user-avatar').forEach(el => {
+            el.textContent = profile.avatar;
+        });
+        document.querySelectorAll('.user-name, .start-user-name').forEach(el => {
+            el.textContent = profile.name;
+        });
+        
+        // Применяем тему
+        applyTheme(profile.theme);
+    }
+
+    // Функция применения темы
+    function applyTheme(theme) {
+        const themes = {
+            blue: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+            purple: 'linear-gradient(135deg, #c471ed 0%, #f64f59 100%)',
+            green: 'linear-gradient(135deg, #11998e 0%, #38ef7d 100%)',
+            orange: 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)'
+        };
+        
+        document.documentElement.style.setProperty('--theme-gradient', themes[theme]);
+    }
+
+    // Функция имитации установки
+    function startInstallation() {
+        installationScreen.classList.remove('hidden');
+        
+        const steps = [
+            { id: 'step-1', duration: 1500 },
+            { id: 'step-2', duration: 2000 },
+            { id: 'step-3', duration: 1500 },
+            { id: 'step-4', duration: 1000 }
+        ];
+        
+        const installationProgress = document.querySelector('.installation-progress');
+        const installationText = document.querySelector('.installation-text');
+        let totalProgress = 0;
+        const stepProgress = 100 / steps.length;
+
+        async function runStep(step, index) {
+            const stepEl = document.getElementById(step.id);
+            stepEl.classList.add('active');
+            
+            const progressBar = stepEl.querySelector('.step-progress');
+            let stepProg = 0;
+            
+            return new Promise(resolve => {
+                const interval = setInterval(() => {
+                    stepProg += 5;
+                    if (stepProg >= 100) {
+                        stepProg = 100;
+                        clearInterval(interval);
+                        stepEl.classList.remove('active');
+                        stepEl.classList.add('completed');
+                        totalProgress += stepProgress;
+                        installationProgress.style.width = `${totalProgress}%`;
+                        installationText.textContent = `${Math.floor(totalProgress)}%`;
+                        resolve();
+                    }
+                }, step.duration / 20);
+            });
+        }
+
+        async function runInstallation() {
+            for (let i = 0; i < steps.length; i++) {
+                await runStep(steps[i], i);
+            }
+            
+            setTimeout(() => {
+                installationScreen.style.opacity = '0';
+                setTimeout(() => {
+                    installationScreen.style.display = 'none';
+                    desktop.classList.remove('hidden');
+                    initializeDesktop();
+                }, 800);
+            }, 1000);
+        }
+
+        runInstallation();
+    }
+
+    // Инициализация рабочего стола
+    function initializeDesktop() {
+        const profile = JSON.parse(localStorage.getItem('userProfile'));
+        if (profile) {
+            updateUserInterface(profile);
+        }
+        
+        updateTime();
+        updateDate();
+        renderDesktopIcons();
+        renderDock();
+        renderStartMenuApps();
+        
+        // Уведомление о завершении установки
+        showNotification('Добро пожаловать в WebOS 2.0!', 'Система готова к работе', 'success');
+    }
 
     // Обновление времени
     function updateTime() {
+        const now = new Date();
+        const timeString = now.toLocaleTimeString('ru-RU');
+        document.getElementById('time-display').textContent = timeString;
+        setTimeout(updateTime, 1000);
+    }
+
+    // Обновление даты
+    function updateDate() {
+        const now = new Date();
+        const options = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
+        const dateString = now.toLocaleDateString('ru-RU', options);
+        document.getElementById('date-display').textContent = dateString.charAt(0).toUpperCase() + dateString.slice(1);
+    }
+
+    // Рендеринг иконок рабочего стола
+    function renderDesktopIcons() {
+        const apps = getAppsList();
+        const container = document.getElementById('desktop-icons');
+        container.innerHTML = '';
+        
+        apps.slice(0, 6).forEach(app => {
+            const icon = createDesktopIcon(app);
+            container.appendChild(icon);
+        });
+    }
+
+    // Создание иконки для рабочего стола
+    function createDesktopIcon(app) {
+        const div = document.createElement('div');
+        div.className = 'icon';
+        div.dataset.app = app.id;
+        div.innerHTML = `
+            <div class="icon-image">${app.icon}</div>
+            <span>${app.name}</span>
+        `;
+        div.addEventListener('dblclick', () => openApp(app.id));
+        return div;
+    }
+
+    // Рендеринг Dock панели
+    function renderDock() {
+        const apps = getAppsList();
+        const container = document.getElementById('dock-items');
+        container.innerHTML = '';
+        
+        apps.slice(0, 8).forEach(app => {
+            const item = createDockItem(app);
+            container.appendChild(item);
+        });
+    }
+
+    // Создание элемента Dock
+    function createDockItem(app) {
+        const div = document.createElement('div');
+        div.className = 'dock-item';
+        div.dataset.app = app.id;
+        div.innerHTML = app.icon;
+        div.title = app.name;
+        div.addEventListener('click', () => openApp(app.id));
+        return div;
+    }
+
+    // Рендеринг приложений в меню Пуск
+    function renderStartMenuApps() {
+        const apps = getAppsList();
+        const container = document.getElementById('start-menu-apps');
+        container.innerHTML = '';
+        
+        apps.forEach(app => {
+            const item = createStartMenuItem(app);
+            container.appendChild(item);
+        });
+    }
+
+    // Создание элемента меню Пуск
+    function createStartMenuItem(app) {
+        const div = document.createElement('div');
+        div.className = 'start-menu-item';
+        div.dataset.app = app.id;
+        div.innerHTML = `
+            <div class="start-menu-item-icon">${app.icon}</div>
+            <span>${app.name}</span>
+        `;
+        div.addEventListener('click', () => {
+            openApp(app.id);
+            toggleStartMenu();
+        });
+        return div;
+    }
+
+    // Список приложений
+    function getAppsList() {
+        return [
+            { id: 'browser', name: 'Браузер', icon: '🌐' },
+            { id: 'notepad', name: 'Блокнот', icon: '📝' },
+            { id: 'calculator', name: 'Калькулятор', icon: '🔢' },
+            { id: 'ball', name: 'Мяч', icon: '⚽' },
+            { id: 'store', name: 'Магазин', icon: '🛒' },
+            { id: 'settings', name: 'Настройки', icon: '⚙️' },
+            { id: 'paint', name: 'Paint', icon: '🎨' },
+            { id: 'calendar', name: 'Календарь', icon: '📅' },
+            { id: 'terminal', name: 'Терминал', icon: '💻' }
+        ];
+    }
+
+    // Открытие приложения
+    function openApp(appId) {
+        showNotification('Запуск приложения', `Открывается ${getAppName(appId)}...`, 'info');
+    }
+
+    // Получение имени приложения
+    function getAppName(appId) {
+        const apps = getAppsList();
+        const app = apps.find(a => a.id === appId);
+        return app ? app.name : appId;
+    }
+
+    // Переключение меню Пуск
+    const startButtonTop = document.querySelector('.start-button-top');
+    const startMenu = document.getElementById('start-menu');
+    
+    function toggleStartMenu() {
+        startMenu.classList.toggle('hidden');
+    }
+    
+    startButtonTop.addEventListener('click', toggleStartMenu);
+
+    // Закрытие меню Пуск при клике вне его
+    document.addEventListener('click', (e) => {
+        if (!startMenu.contains(e.target) && !startButtonTop.contains(e.target)) {
+            startMenu.classList.add('hidden');
+        }
+    });
+
+    // Кнопки в меню Пуск
+    document.getElementById('settings-btn')?.addEventListener('click', () => {
+        openApp('settings');
+        toggleStartMenu();
+    });
+
+    document.getElementById('power-btn')?.addEventListener('click', () => {
+        if (confirm('Вы действительно хотите выключить систему?')) {
+            location.reload();
+        }
+    });
+
+    // Система уведомлений
+    function showNotification(title, message, type = 'info') {
+        const container = document.getElementById('notifications-container');
+        const notification = document.createElement('div');
+        notification.className = `notification notification-${type}`;
+        notification.innerHTML = `
+            <div class="notification-title">${title}</div>
+            <div class="notification-message">${message}</div>
+        `;
+        container.appendChild(notification);
+        
+        setTimeout(() => {
+            notification.classList.add('notification-hide');
+            setTimeout(() => notification.remove(), 300);
+        }, 3000);
+    }
+});
         const timeElement = document.querySelector('.time');
         const now = new Date();
         timeElement.textContent = now.toLocaleTimeString('ru-RU');

@@ -6,46 +6,202 @@
     <meta name="theme-color" content="#000000">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <title>WebOS - Веб-операционная система</title>
+    <title>WebOS 2.0 - Веб-операционная система</title>
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
     <!-- Экран загрузки -->
     <div id="boot-screen">
+        <div class="boot-logo">
+            <svg viewBox="0 0 100 100" width="100" height="100">
+                <circle cx="50" cy="50" r="45" fill="none" stroke="white" stroke-width="3"/>
+                <path d="M50 15 L50 50 L75 75" stroke="white" stroke-width="5" fill="none" stroke-linecap="round"/>
+            </svg>
+        </div>
+        <h1 class="boot-title">WebOS 2.0</h1>
         <div class="loading-bar">
             <div class="loading-progress"></div>
         </div>
         <div class="loading-text">Загрузка системы... 0%</div>
+        <div class="loading-status">Инициализация компонентов...</div>
+    </div>
+
+    <!-- Экран создания пользователя -->
+    <div id="user-setup-screen" class="hidden">
+        <div class="setup-container">
+            <div class="setup-card">
+                <div class="setup-header">
+                    <svg viewBox="0 0 24 24" width="64" height="64">
+                        <circle cx="12" cy="8" r="4" fill="white"/>
+                        <path d="M12 14c-6.1 0-8 3-8 4v2h16v-2c0-1-1.9-4-8-4z" fill="white"/>
+                    </svg>
+                    <h2>Добро пожаловать!</h2>
+                    <p>Создайте своего пользователя для начала работы</p>
+                </div>
+                <form id="user-setup-form">
+                    <div class="form-group">
+                        <label for="username">Имя пользователя</label>
+                        <input type="text" id="username" required placeholder="Введите ваше имя" minlength="2" maxlength="20">
+                    </div>
+                    <div class="form-group">
+                        <label for="avatar">Выберите аватар</label>
+                        <div class="avatar-selection">
+                            <div class="avatar-option selected" data-avatar="1">👨</div>
+                            <div class="avatar-option" data-avatar="2">👩</div>
+                            <div class="avatar-option" data-avatar="3">🧑</div>
+                            <div class="avatar-option" data-avatar="4">👦</div>
+                            <div class="avatar-option" data-avatar="5">👧</div>
+                            <div class="avatar-option" data-avatar="6">🧔</div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="theme">Выберите тему</label>
+                        <div class="theme-selection">
+                            <div class="theme-option selected" data-theme="blue">
+                                <div class="theme-preview blue-theme"></div>
+                                <span>Синяя</span>
+                            </div>
+                            <div class="theme-option" data-theme="purple">
+                                <div class="theme-preview purple-theme"></div>
+                                <span>Фиолетовая</span>
+                            </div>
+                            <div class="theme-option" data-theme="green">
+                                <div class="theme-preview green-theme"></div>
+                                <span>Зелёная</span>
+                            </div>
+                            <div class="theme-option" data-theme="orange">
+                                <div class="theme-preview orange-theme"></div>
+                                <span>Оранжевая</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-primary">Начать работу</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Экран установки -->
+    <div id="installation-screen" class="hidden">
+        <div class="installation-container">
+            <div class="installation-card">
+                <div class="installation-header">
+                    <svg viewBox="0 0 24 24" width="64" height="64">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" fill="white"/>
+                    </svg>
+                    <h2>Установка системы</h2>
+                    <p>Пожалуйста, подождите...</p>
+                </div>
+                <div class="installation-steps">
+                    <div class="step" id="step-1">
+                        <div class="step-icon">📦</div>
+                        <div class="step-text">Распаковка файлов</div>
+                        <div class="step-progress"></div>
+                    </div>
+                    <div class="step" id="step-2">
+                        <div class="step-icon">⚙️</div>
+                        <div class="step-text">Настройка компонентов</div>
+                        <div class="step-progress"></div>
+                    </div>
+                    <div class="step" id="step-3">
+                        <div class="step-icon">🎨</div>
+                        <div class="step-text">Применение темы</div>
+                        <div class="step-progress"></div>
+                    </div>
+                    <div class="step" id="step-4">
+                        <div class="step-icon">🚀</div>
+                        <div class="step-text">Финализация</div>
+                        <div class="step-progress"></div>
+                    </div>
+                </div>
+                <div class="installation-bar">
+                    <div class="installation-progress"></div>
+                </div>
+                <div class="installation-text">0%</div>
+            </div>
+        </div>
     </div>
 
     <!-- Рабочий стол -->
     <div id="desktop" class="hidden">
-        <!-- Панель задач -->
-        <div class="taskbar">
-            <div class="start-button">
-                <svg viewBox="0 0 24 24" width="24" height="24">
-                    <path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z" fill="white"/>
-                </svg>
+        <!-- Верхняя панель -->
+        <div class="top-bar">
+            <div class="top-bar-left">
+                <div class="start-button-top">
+                    <svg viewBox="0 0 24 24" width="20" height="20">
+                        <path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z" fill="white"/>
+                    </svg>
+                </div>
+                <div class="date-display" id="date-display"></div>
             </div>
-            <div class="taskbar-items"></div>
-            <div class="system-tray">
-                <div class="time">00:00:00</div>
+            <div class="top-bar-right">
+                <div class="system-icons">
+                    <div class="system-icon" title="Wi-Fi">
+                        <svg viewBox="0 0 24 24" width="18" height="18">
+                            <path d="M12 3C7.5 3 3.5 4.5 0.5 7L12 21L23.5 7C20.5 4.5 16.5 3 12 3Z" fill="white"/>
+                        </svg>
+                    </div>
+                    <div class="system-icon" title="Звук">
+                        <svg viewBox="0 0 24 24" width="18" height="18">
+                            <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z" fill="white"/>
+                        </svg>
+                    </div>
+                    <div class="system-icon" title="Батарея">
+                        <svg viewBox="0 0 24 24" width="18" height="18">
+                            <path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z" fill="white"/>
+                        </svg>
+                    </div>
+                </div>
+                <div class="time-display" id="time-display"></div>
+                <div class="user-profile" id="user-profile-display">
+                    <span class="user-avatar">👤</span>
+                    <span class="user-name"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Меню Пуск -->
+        <div id="start-menu" class="hidden">
+            <div class="start-menu-header">
+                <div class="start-user-info">
+                    <span class="start-user-avatar"></span>
+                    <div>
+                        <div class="start-user-name"></div>
+                        <div class="start-user-status">Онлайн</div>
+                    </div>
+                </div>
+            </div>
+            <div class="start-menu-content">
+                <div class="app-grid" id="start-menu-apps"></div>
+            </div>
+            <div class="start-menu-footer">
+                <button class="btn-icon" id="settings-btn" title="Настройки">
+                    <svg viewBox="0 0 24 24" width="20" height="20">
+                        <path d="M19.14 12.94c.04-.31.06-.63.06-.94 0-.31-.02-.63-.06-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z" fill="white"/>
+                    </svg>
+                </button>
+                <button class="btn-icon" id="power-btn" title="Выключение">
+                    <svg viewBox="0 0 24 24" width="20" height="20">
+                        <path d="M13 3h-2v10h2V3zm4.83 2.17l-1.42 1.42C17.99 7.86 19 9.81 19 12c0 3.87-3.13 7-7 7s-7-3.13-7-7c0-2.19 1.01-4.14 2.58-5.42L6.17 5.17C4.23 6.82 3 9.26 3 12c0 4.97 4.03 9 9 9s9-4.03 9-9c0-2.74-1.23-5.18-3.17-6.83z" fill="white"/>
+                    </svg>
+                </button>
             </div>
         </div>
 
         <!-- Иконки рабочего стола -->
-        <div class="desktop-icons">
-            <div class="icon" data-app="browser">
-                <svg class="app-icon" viewBox="0 0 24 24">
-                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z" fill="#4285f4"/>
-                </svg>
-                <span>Браузер</span>
-            </div>
-        </div>
+        <div class="desktop-icons" id="desktop-icons"></div>
 
         <!-- Окна -->
         <div id="windows-container"></div>
+
+        <!-- Dock панель -->
+        <div class="dock">
+            <div class="dock-items" id="dock-items"></div>
+        </div>
     </div>
+
+    <!-- Уведомления -->
+    <div id="notifications-container"></div>
 
     <script src="script.js"></script>
 </body>
